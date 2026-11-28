@@ -131,6 +131,34 @@
     }
 
     /* ── Buttons ── */
+    /* ── Mode selector ── */
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .mode-option { flex: 1; position: relative; }
+    .mode-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .mode-option span {
+      display: block;
+      text-align: center;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    .mode-option span small { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .mode-option input:checked + span {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .mode-option input:focus-visible + span { outline: 2px solid var(--sapphire-lt); outline-offset: 2px; }
+
     .btn-row {
       display: flex;
       gap: 10px;
@@ -293,7 +321,7 @@
     <h1>Video <span class="gradient">Transcriber</span></h1>
   </div>
 
-  <p class="subtitle">Transcribe videos as long as 10 minutes</p>
+  <p class="subtitle">Transcribe the speech in long videos, or pull text off the screen</p>
 
   <div class="card">
     <form id="upload-form">
@@ -303,7 +331,18 @@
         <div class="upload-label">
           <strong>Click to select</strong> or drag &amp; drop a video
         </div>
-        <div class="file-info" id="file-info">MP4, MOV, AVI, MKV &mdash; up to 500 MB</div>
+        <div class="file-info" id="file-info">MP4, MOV, AVI, MKV &mdash; up to 2 GB</div>
+      </div>
+
+      <div class="mode-row" role="radiogroup" aria-label="What to transcribe">
+        <label class="mode-option">
+          <input type="radio" name="mode" value="speech" checked>
+          <span>Speech<small>What people say (local Whisper)</small></span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="screen">
+          <span>On-screen text<small>Documents shown on screen (Claude)</small></span>
+        </label>
       </div>
 
       <div class="btn-row">
@@ -323,7 +362,7 @@
 
     <div id="output-section">
       <div class="output-header">
-        <span class="output-title">Extracted Text</span>
+        <span class="output-title">Transcript</span>
         <div class="action-btns">
           <button class="small-btn btn-copy"  id="copy-btn">Copy</button>
           <button class="small-btn btn-pdf"   id="pdf-btn">Download PDF</button>
@@ -423,6 +462,8 @@
       setProgress(5, 'Uploading video...')
 
       const formData = new FormData()
+      const mode = form.querySelector('input[name="mode"]:checked').value
+      formData.append('mode', mode)
       formData.append('video', file)
 
       let jobId
@@ -441,7 +482,7 @@
         return
       }
 
-      setProgress(10, 'Extracting frames...')
+      setProgress(10, mode === 'speech' ? 'Starting speech transcription...' : 'Extracting frames...')
       outputSection.style.display = 'block'
 
       const evtSource = new EventSource(`/stream/${jobId}`)
