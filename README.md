@@ -16,6 +16,25 @@ Built because Claude's web UI refuses to transcribe videos longer than ~30 secon
 
 ---
 
+## Speech mode (default)
+
+Speech mode transcribes what people say, with timestamps, using [faster-whisper](https://github.com/SYSTRAN/faster-whisper) running locally on the CPU. It does not use the Anthropic API.
+
+1. FFmpeg (bundled) extracts the audio track as 16 kHz mono WAV
+2. Whisper transcribes it, skipping long silences
+3. Each line streams to the browser as `[hh:mm:ss] text` as soon as it is ready
+
+One-time setup (Python 3.12 recommended):
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt   # macOS/Linux: .venv/bin/pip
+```
+
+The server uses `.venv` automatically (or set `PYTHON` to another interpreter). The Whisper model downloads on first use. Set `WHISPER_MODEL` in `.env` to change it: `base` is faster, `small` (default) is more accurate, `medium` is more accurate still but slow on CPU.
+
+---
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) v18 or higher
